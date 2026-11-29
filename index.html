@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Slotweave inspects shadow DOM slot assignment: light children, named and default slots, fallbacks, nested slots, and orphans.">
+  <title>Slotweave — shadow DOM slot inspector</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232b2146'/%3E%3Cpath d='M7 8h18M7 16h18M7 24h18M11 6v20M21 6v20' stroke='%23d9c6ff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#stage">Skip to assignment map</a>
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div>
+        <p class="eyebrow">Shadow DOM workbench</p>
+        <h1>Slotweave</h1>
+      </div>
+    </div>
+    <p class="tagline">Why did that node land there?</p>
+    <div class="masthead-actions">
+      <button class="button ghost" type="button" id="method-button">How it works</button>
+      <button class="button" type="button" id="inspect-button">Inspect <span class="kbd">⌘↵</span></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel source-panel" aria-labelledby="source-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Input</p>
+          <h2 id="source-title">Markup</h2>
+        </div>
+        <span class="local-badge">Local only</span>
+      </div>
+
+      <label class="field">
+        <span>Sample</span>
+        <select id="sample-select"></select>
+      </label>
+      <p class="hint" id="sample-description"></p>
+
+      <label class="field editor-field">
+        <span>HTML with declarative shadow DOM</span>
+        <textarea id="html-input" spellcheck="false" autocomplete="off"></textarea>
+      </label>
+      <p class="hint">Use <code>&lt;template shadowrootmode="open"&gt;</code>. Scripts and network resources are stripped before rendering.</p>
+
+      <div class="source-actions">
+        <button class="button small ghost" type="button" id="reset-button">Reset sample</button>
+        <button class="button small ghost" type="button" id="copy-report">Copy report</button>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage" tabindex="-1" aria-labelledby="stage-title">
+      <div class="stage-heading">
+        <div>
+          <p class="eyebrow">Composition</p>
+          <h2 id="stage-title">Assignment map</h2>
+        </div>
+        <div class="stats" id="stats" aria-live="polite">
+          <span><strong>—</strong> hosts</span>
+          <span><strong>—</strong> slots</span>
+          <span><strong>—</strong> assigned</span>
+          <span><strong>—</strong> issues</span>
+        </div>
+      </div>
+
+      <div class="stage-toolbar">
+        <p class="status" id="status" role="status" aria-live="polite">Ready.</p>
+        <div class="legend-inline">
+          <span><i class="swatch light"></i> light DOM</span>
+          <span><i class="swatch slot"></i> slot</span>
+          <span><i class="swatch orphan"></i> orphan</span>
+          <span><i class="swatch fallback"></i> fallback</span>
+        </div>
+      </div>
+
+      <div class="host-list" id="host-list">
+        <div class="empty-stage">
+          <div class="empty-weave" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>No hosts yet</h3>
+          <p>Inspect a document with declarative shadow roots to see the light-DOM-to-slot assignment graph.</p>
+          <button class="button" type="button" id="empty-inspect">Inspect sample</button>
+        </div>
+      </div>
+
+      <div class="preview-section" aria-labelledby="preview-title">
+        <div class="subheading">
+          <h3 id="preview-title">Composed document</h3>
+          <span class="preview-note-label">sandboxed preview</span>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe id="preview-frame" title="Composed document preview" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel diagnostics-panel" aria-labelledby="diagnostics-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Graph check</p>
+          <h2 id="diagnostics-title">Findings</h2>
+        </div>
+        <span class="count-badge" id="diagnostic-count">0</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter findings">
+        <button class="filter active" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter" type="button" data-filter="error" aria-pressed="false">Errors</button>
+        <button class="filter" type="button" data-filter="warning" aria-pressed="false">Warnings</button>
+        <button class="filter" type="button" data-filter="info" aria-pressed="false">Info</button>
+      </div>
+      <div class="diagnostics-list" id="diagnostics-list">
+        <div class="empty-diagnostics"><p>Inspect a component to see unmatched children, duplicate slot names, fallbacks, and nested chains.</p></div>
+      </div>
+      <div class="legend">
+        <p><span class="dot error"></span> Error: the graph is ambiguous.</p>
+        <p><span class="dot warning"></span> Warning: content may not render.</p>
+        <p><span class="dot info"></span> Info: an assignment the platform made.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Slotweave</strong> is a local, open-source shadow DOM inspector. No markup leaves the page.</p>
+    <p>MIT · <a href="./docs/architecture.md">Architecture</a></p>
+  </footer>
+
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">Method</p>
+        <h2 id="method-title">What Slotweave can see</h2>
+      </div>
+      <button class="icon-button" type="button" id="close-method" aria-label="Close method dialog">×</button>
+    </div>
+    <div class="dialog-body">
+      <p>The document is rendered in a sandboxed iframe using declarative shadow DOM. Slotweave reads each open shadow root with <code>slot.assignedElements()</code> and <code>slot.assignedNodes({ flatten: true })</code>, then draws the relationship between light children and slots.</p>
+      <h3>It can show</h3>
+      <ul>
+        <li>Which light child lands in which named or default slot.</li>
+        <li>Fallback content, duplicate slot names, and missing targets.</li>
+        <li>Nested slot chains through the flattened tree.</li>
+        <li>Manual assignment and closed roots that the platform hides.</li>
+      </ul>
+      <h3>It cannot show</h3>
+      <ul>
+        <li>The inside of a genuinely closed shadow root. The browser forbids it.</li>
+        <li>Slot assignment produced by imperative scripts; scripts are blocked in the preview.</li>
+        <li>Visual styling details beyond the slot relationship itself.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

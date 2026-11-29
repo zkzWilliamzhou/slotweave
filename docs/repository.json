@@ -1,0 +1,14 @@
+{
+  "name": "slotweave",
+  "description": "Inspect shadow DOM slot assignment: light children, named and default slots, fallbacks, nested slots, and orphans.",
+  "topics": [
+    "shadow-dom",
+    "web-components",
+    "slots",
+    "devtools",
+    "frontend"
+  ],
+  "license": "MIT",
+  "owner": "zkzWilliamzhou",
+  "visibility": "public (manual confirmation required)"
+}
